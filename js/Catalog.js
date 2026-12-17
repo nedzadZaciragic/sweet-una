@@ -13,24 +13,40 @@
     phoneE164: "38761247879",
     products: [
       {
-        id: "bozicna-kutija",
-        name: "Božićna kutija",
-        price: 55,
-        category: "kutije",
-        unitLabel: "po kutiji",
-        badge: "Božić",
-        tags: ["čokolada", "orah", "kokos", "božić"],
-        image: "assets/bozicna-kutija.jpg",
-        alt: "Otvorena božićna kutija: čokoladni kolačići, brownie s orahom, kokos, kuglice i keksi s posipom",
-        summary: "Mješovita praznična kutija sa stola: čokoladni kolačići, brownie s orahom, kokos štapić, čokoladne kuglice, keksi s posipom i čokoladne pločice.",
-        inside: [
-          "Čokoladni kolačići",
-          "Brownie s orahom",
-          "Kokos štapić",
-          "Čokoladne kuglice",
-          "Keksi s posipom",
-          "Čokoladne pločice"
-        ]
+        id: "torta",
+        name: "Torta",
+        price: 70,
+        category: "torte",
+        unitLabel: "po torti",
+        pictured: false,
+        tags: ["torta"],
+        line: "Cijela torta. Ukus i veličina idu u napomenu.",
+        summary: "Ovo pravi stalno, ne samo za praznik. U napomenu upiši ukus, veličinu i dan, pa Una potvrdi."
+      },
+      {
+        id: "kolac",
+        name: "Kolač",
+        price: 36,
+        category: "kolaci",
+        unitLabel: "po kolaču",
+        pictured: false,
+        tags: ["kolač"],
+        line: "Iz kalupa, za kuću ili goste. Ukus po dogovoru.",
+        summary: "Kolač iz kalupa. Napiši ukus i koliko vas je, Una ti javi kad je gotov."
+      },
+      {
+        id: "pladanj-kolacica",
+        name: "Pladanj kolačića",
+        price: 28,
+        category: "kolacici",
+        unitLabel: "po pladnju",
+        pictured: true,
+        tags: ["kolačići", "čokolada"],
+        line: "Čokoladni kolačići, izneseni onako kako stoje.",
+        image: "assets/pladanj.jpg",
+        alt: "Pladanj čokoladnih kolačića na stolu, s karticom Sweet Una i teglom za kolačiće iza",
+        summary: "Pun pladanj čokoladnih kolačića, istih onih sa slike, kad neko svrati.",
+        inside: ["Čokoladni kolačići"]
       },
       {
         id: "poklon-kutija",
@@ -38,10 +54,12 @@
         price: 45,
         category: "kutije",
         unitLabel: "po kutiji",
-        tags: ["čokolada", "poklon"],
+        pictured: true,
+        tags: ["kutija", "poklon", "čokolada"],
+        line: "Miješano i spakovano, za nositi.",
         image: "assets/poklon-kutija.jpg",
-        alt: "Poklon kutija miješanih kolačića, kocki i kuglica, s karticom na poklopcu",
-        summary: "Zatvorena kutija za poklon. Unutra su keksi u šećeru, čokoladne kocke, kocke s bijelom glazurom, sezam kuglice, keksi s posipom i voćni kolačići.",
+        alt: "Otvorena poklon kutija: keksi u šećeru, čokoladne kocke, bijela glazura, sezam kuglice i kartica na poklopcu",
+        summary: "Kutija za poklon. Unutra je miješano, spakovano, s karticom na poklopcu.",
         inside: [
           "Keksi u šećeru",
           "Čokoladne kocke",
@@ -52,16 +70,26 @@
         ]
       },
       {
-        id: "pladanj-kolacica",
-        name: "Pladanj kolačića",
-        price: 28,
-        category: "kolacici",
-        unitLabel: "po pladnju",
-        tags: ["čokolada"],
-        image: "assets/pladanj.jpg",
-        alt: "Pladanj pun čokoladnih kolačića",
-        summary: "Pun pladanj čokoladnih kolačića, istih onih koji stoje na stolu kad neko svrati.",
-        inside: ["Čokoladni kolačići"]
+        id: "bozicna-kutija",
+        name: "Božićna kutija",
+        price: 55,
+        category: "kutije",
+        unitLabel: "po kutiji",
+        pictured: true,
+        badge: "Decembar",
+        tags: ["božić", "kutija", "čokolada", "orah", "kokos"],
+        line: "Samo decembar. Miješana kutija sa stola.",
+        image: "assets/bozicna-kutija.jpg",
+        alt: "Otvorena božićna kutija: čokoladni kolačići, brownie s orahom, kokos, kuglice i keksi s posipom",
+        summary: "Praznična kutija sa stola. Čokoladni kolačići, brownie s orahom, kokos, kuglice, keksi s posipom i čokoladne pločice.",
+        inside: [
+          "Čokoladni kolačići",
+          "Brownie s orahom",
+          "Kokos štapić",
+          "Čokoladne kuglice",
+          "Keksi s posipom",
+          "Čokoladne pločice"
+        ]
       }
     ]
   };
@@ -103,7 +131,7 @@
           throw new Error("[assert] Duplicate id " + product.id);
         }
         ids[product.id] = true;
-        ["id", "name", "category", "unitLabel", "image", "alt", "summary"].forEach((key) => {
+        ["id", "name", "category", "unitLabel", "line", "summary"].forEach((key) => {
           if (typeof product[key] !== "string" || product[key].trim() === "") {
             throw new Error("[assert] " + product.id + " is missing " + key);
           }
@@ -111,20 +139,33 @@
         if (!Number.isInteger(product.price) || product.price <= 0) {
           throw new Error("[assert] Price must be a positive whole KM amount for " + product.id);
         }
-        if (product.category !== "kutije" && product.category !== "kolacici") {
+        const categories = { kutije: true, kolacici: true, torte: true, kolaci: true };
+        if (!categories[product.category]) {
           throw new Error("[assert] Unknown category " + product.category);
         }
-        if (!/^assets\/[a-z0-9-]+\.jpg$/.test(product.image)) {
-          throw new Error("[assert] Unexpected image path " + product.image);
+        if (typeof product.pictured !== "boolean") {
+          throw new Error("[assert] " + product.id + " needs pictured true or false.");
         }
-        if (!Array.isArray(product.inside) || product.inside.length === 0) {
-          throw new Error("[assert] " + product.id + " has no inside list.");
-        }
-        product.inside.forEach((line) => {
-          if (typeof line !== "string" || line.trim() === "") {
-            throw new Error("[assert] Empty inside line on " + product.id);
+        if (product.pictured) {
+          if (!/^assets\/[a-z0-9-]+\.jpg$/.test(product.image)) {
+            throw new Error("[assert] Unexpected image path " + product.image);
           }
-        });
+          if (typeof product.alt !== "string" || product.alt.trim() === "") {
+            throw new Error("[assert] " + product.id + " is missing alt.");
+          }
+          if (!Array.isArray(product.inside) || product.inside.length === 0) {
+            throw new Error("[assert] " + product.id + " has no inside list.");
+          }
+        } else if (product.image || product.alt || product.inside) {
+          throw new Error("[assert] " + product.id + " has no photo, so it cannot carry an image or an inside list.");
+        }
+        if (Array.isArray(product.inside)) {
+          product.inside.forEach((line) => {
+            if (typeof line !== "string" || line.trim() === "") {
+              throw new Error("[assert] Empty inside line on " + product.id);
+            }
+          });
+        }
         if (!Array.isArray(product.tags) || product.tags.length === 0) {
           throw new Error("[assert] " + product.id + " has no tags.");
         }

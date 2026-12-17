@@ -12,9 +12,8 @@
     static boot() {
       const need = [
         "Logger", "Dom", "Money", "Catalog", "CATALOG", "ForgivingSearch",
-        "RollingNumber", "Carousel", "SegmentedControl", "ChipSet", "Stepper",
-        "BottomSheet", "Toast", "Popover", "ProgressRing", "EmptyState",
-        "SharedFlight", "OrderMessage"
+        "RollingNumber", "Stepper", "BottomSheet", "Toast", "Popover",
+        "ProgressRing", "OrderMessage"
       ];
       need.forEach((name) => {
         if (!root.SweetUna[name]) {
@@ -47,17 +46,12 @@
     constructor(doc) {
       this.doc = doc;
       this.qty = 1;
-      this.segmentValue = "kutije";
-      this.chipValue = "sve";
       this.query = "";
-      this.selectedId = "bozicna-kutija";
+      this.selectedId = "torta";
       this.suggestIndex = -1;
       this.sending = false;
       this.sendTimers = [];
       this.signature = "";
-      this.emptyReason = "";
-      this.pendingFrom = null;
-      this.paintedId = "";
     }
 
     start() {
@@ -73,23 +67,12 @@
       this.sheetTotal = new S.RollingNumber(this.sheetTotalNode);
       this.toast = new S.Toast(this.toastNode);
       this.popover = new S.Popover(this.popoverNode);
-      this.empty = new S.EmptyState(this.emptyNode);
-      this.flight = new S.SharedFlight();
       this.ring = new S.ProgressRing(this.ringNode);
       this.orderMessage = new S.OrderMessage(this.catalog);
       this.sheet = new S.BottomSheet(this.sheetRoot, () => this.onSheetClose());
-      this.segmented = new S.SegmentedControl(this.segmentRoot, (value) => this.onSegment(value));
-      this.chips = new S.ChipSet(this.chipRoot, (value) => this.onChip(value));
       this.stepper = new S.Stepper(this.stepperRoot, (event) => this.onQty(event));
-      this.carousel = new S.Carousel(
-        this.viewport,
-        this.dots,
-        this.prevButton,
-        this.nextButton,
-        (index) => this.onSlide(index)
-      );
       this.bind();
-      this.render({ rebuild: true, animateSlide: false, fly: false });
+      this.render();
       log("start", "ready " + this.selectedId);
     }
 
@@ -114,20 +97,12 @@
       this.searchLabel = required("[data-search-label]");
       this.searchInput = required("[data-search]");
       this.suggest = required("[data-suggest]");
-      this.hint = required("[data-hint]");
-      this.viewport = required("[data-viewport]");
-      this.dots = required("[data-dots]");
-      this.prevButton = required("[data-prev]");
-      this.nextButton = required("[data-next]");
-      this.counter = required("[data-counter]");
-      this.badge = required("[data-badge]");
-      this.segmentRoot = required("[data-segments]");
-      this.chipRoot = required("[data-chips]");
-      this.emptyNode = required("[data-empty]");
+      this.frames = required("[data-frames]");
+      this.menu = required("[data-menu]");
+      this.miss = required("[data-miss]");
+      this.clearButton = required("[data-clear]");
       this.detail = required("[data-detail]");
-      this.productName = required("[data-product-name]");
       this.productSummary = required("[data-product-summary]");
-      this.unit = required("[data-unit]");
       this.insideButton = required("[data-inside]");
       this.stepperRoot = required("[data-stepper]");
       this.qtyNode = required("[data-qty]");
@@ -156,8 +131,8 @@
 
     bindCriticalImages() {
       const images = this.doc.querySelectorAll("[data-critical]");
-      if (!images.length) {
-        throw new Error("[bindCriticalImages] No critical images.");
+      if (images.length < 4) {
+        throw new Error("[bindCriticalImages] Expected the logo and the three table photos.");
       }
       images.forEach((img) => {
         img.addEventListener("error", () => {
@@ -170,16 +145,32 @@
     }
 
     assertInitial() {
-      const product = this.catalog.product(this.selectedId);
       if (this.brandNode.textContent.trim() !== this.catalog.brand) {
         throw new Error("[assertInitial] Brand on the page does not match catalog.");
       }
-      if (this.productName.textContent.trim() !== product.name) {
-        throw new Error("[assertInitial] Heading does not match catalog.");
+      const heading = S.Dom.required(this.doc, "h1").textContent.trim();
+      if (heading !== "Una peče kod kuće.") {
+        throw new Error("[assertInitial] Heading is not Una's line: " + heading);
       }
-      const src = S.Dom.required(this.doc, "[data-track] img").getAttribute("src");
-      if (src !== product.image) {
-        throw new Error("[assertInitial] Hero image does not match catalog.");
+      const picks = Array.from(this.frames.querySelectorAll("[data-pick]"));
+      const pictured = this.catalog.products.filter((product) => product.pictured);
+      if (picks.length !== 3 || pictured.length !== 3) {
+        throw new Error("[assertInitial] The table needs the three photos she sent.");
+      }
+      picks.forEach((frame) => {
+        const product = this.catalog.product(frame.getAttribute("data-pick"));
+        if (!product.pictured) {
+          throw new Error("[assertInitial] Frame is not a photographed product: " + product.id);
+        }
+        const img = S.Dom.required(frame, "img");
+        if (img.getAttribute("src") !== product.image) {
+          throw new Error("[assertInitial] Frame image does not match " + product.id);
+        }
+      });
+      const seen = picks.map((frame) => frame.getAttribute("data-pick")).sort().join("|");
+      const want = pictured.map((product) => product.id).sort().join("|");
+      if (seen !== want) {
+        throw new Error("[assertInitial] Frames and catalog photos differ.");
       }
     }
 
@@ -188,9 +179,21 @@
       this.searchLabel.addEventListener("keydown", (event) => this.onSearchKey(event));
       this.orderButton.addEventListener("click", () => this.onOrderClick());
       this.form.addEventListener("submit", (event) => this.onSubmit(event));
+      this.clearButton.addEventListener("click", () => {
+        this.clearQuery();
+        this.render();
+      });
       this.insideButton.addEventListener("click", () => {
         const product = this.selectedProduct();
-        this.popover.open(this.insideButton, product.name, product.inside);
+        const lines = Array.isArray(product.inside) ? product.inside : [];
+        if (!lines.length) {
+          throw new Error("[bind] Inside list opened for " + product.id);
+        }
+        this.popover.open(this.insideButton, product.name, lines);
+      });
+      this.frames.querySelectorAll("[data-pick]").forEach((frame) => {
+        const button = S.Dom.required(frame, "button");
+        button.addEventListener("click", () => this.onFrame(frame.getAttribute("data-pick")));
       });
       this.nameInput.addEventListener("input", () => this.clearField(this.nameInput, this.errorName));
       this.phoneInput.addEventListener("input", () => this.clearField(this.phoneInput, this.errorPhone));
@@ -212,22 +215,33 @@
       this.header.classList.toggle("is-stuck", window.scrollY > 8);
     }
 
-    onSegment(value) {
-      this.segmentValue = value;
+    onFrame(id) {
+      this.catalog.product(id);
+      this.selectedId = id;
       this.clearQuery();
-      this.render({ rebuild: true, animateSlide: false, fly: false });
+      this.render();
+      const row = this.menu.querySelector('[data-id="' + id + '"]');
+      if (!row) {
+        throw new Error("[onFrame] Menu row missing for " + id);
+      }
+      row.scrollIntoView({ block: "center", behavior: S.Dom.reducedMotion() ? "auto" : "smooth" });
+      log("onFrame", id);
     }
 
-    onChip(value) {
-      this.chipValue = value;
-      this.clearQuery();
-      this.render({ rebuild: true, animateSlide: false, fly: false });
+    onRow(id) {
+      this.selectedId = id;
+      this.paintProduct(this.catalog.product(id));
+      const frame = this.frameFor(id);
+      if (frame) {
+        frame.scrollIntoView({ inline: "center", block: "nearest", behavior: S.Dom.reducedMotion() ? "auto" : "smooth" });
+      }
+      log("onRow", id);
     }
 
     onSearchInput() {
       this.query = this.searchInput.value;
       this.suggestIndex = -1;
-      this.render({ rebuild: true, animateSlide: false, fly: false });
+      this.render();
       this.paintSuggest();
     }
 
@@ -251,26 +265,16 @@
       }
     }
 
-    onSuggest(product, rect, src) {
-      this.pendingFrom = { rect: rect, src: src };
+    onSuggest(product) {
       this.selectedId = product.id;
-      this.segmentValue = product.category;
-      this.chipValue = "sve";
-      this.segmented.set(product.category, false);
-      this.chips.set("sve", false);
       this.clearQuery();
-      this.render({ rebuild: true, animateSlide: false, fly: true });
-    }
-
-    onSlide(index) {
-      const list = this.currentList();
-      const product = list[index];
-      if (!product) {
-        throw new Error("[onSlide] No product at index " + index);
+      this.render();
+      const row = this.menu.querySelector('[data-id="' + product.id + '"]');
+      if (!row) {
+        throw new Error("[onSuggest] Menu row missing for " + product.id);
       }
-      this.selectedId = product.id;
-      this.paintProduct(product, true);
-      log("onSlide", product.id);
+      row.scrollIntoView({ block: "center", behavior: S.Dom.reducedMotion() ? "auto" : "smooth" });
+      log("onSuggest", product.id);
     }
 
     onQty(event) {
@@ -279,7 +283,7 @@
         return;
       }
       this.qty = event.value;
-      this.paintProduct(this.selectedProduct(), false);
+      this.paintProduct(this.selectedProduct());
     }
 
     onOrderClick() {
@@ -343,25 +347,6 @@
       this.toast.show("Slanje je prekinuto.");
     }
 
-    onEmptyAction(kind) {
-      if (kind === "call") {
-        window.location.href = this.catalog.telHref();
-        return;
-      }
-      if (kind === "clear") {
-        this.clearQuery();
-        this.render({ rebuild: true, animateSlide: false, fly: false });
-        return;
-      }
-      if (kind === "chips") {
-        this.chipValue = "sve";
-        this.chips.set("sve", false);
-        this.render({ rebuild: true, animateSlide: false, fly: false });
-        return;
-      }
-      throw new Error("[onEmptyAction] Unknown action " + kind);
-    }
-
     onPointerDown(event) {
       if (!this.searchLabel.contains(event.target)) {
         this.suggest.hidden = true;
@@ -423,123 +408,124 @@
 
     currentList() {
       const query = this.query.trim();
-      if (query) {
-        if (this.search.fold(query).includes("tort")) {
-          this.emptyReason = "torte";
-          return [];
-        }
-        const hits = this.search.matches(query);
-        this.emptyReason = hits.length ? "" : "search";
-        return hits;
+      if (!query) {
+        return this.catalog.products.slice();
       }
-      if (this.segmentValue === "torte") {
-        this.emptyReason = "torte";
-        return [];
-      }
-      const list = this.catalog.products.filter((product) => {
-        if (product.category !== this.segmentValue) {
-          return false;
-        }
-        if (this.chipValue === "sve") {
-          return true;
-        }
-        return product.tags.indexOf(this.chipValue) !== -1;
-      });
-      this.emptyReason = list.length ? "" : "filter";
-      return list;
+      return this.search.matches(query);
     }
 
-    render(options) {
-      const query = this.query.trim();
-      if (query) {
-        this.hint.hidden = false;
-        this.hint.textContent = "Pretraga ide kroz cijelu policu.";
-      } else {
-        this.hint.hidden = true;
-        this.hint.textContent = "";
-      }
+    render() {
       const list = this.currentList();
-      const signature = list.map((product) => product.id).join("|") + "#" + this.emptyReason;
       if (!list.length) {
-        this.signature = signature;
-        this.selectedId = "";
-        this.paintEmpty();
-        this.watchImage();
-        log("render", "empty " + this.emptyReason);
+        this.signature = "";
+        this.paintMiss();
+        log("render", "miss");
         return;
       }
-      if (options.fly && this.pendingFrom) {
-        this.viewport.scrollIntoView({ behavior: "auto", block: "center" });
-      }
-      if (options.rebuild || signature !== this.signature) {
-        this.signature = signature;
-        this.carousel.setSlides(list.map((product) => this.buildSlide(product)));
-      }
-      let index = list.findIndex((product) => product.id === this.selectedId);
-      if (index < 0) {
-        index = 0;
-      }
-      this.selectedId = list[index].id;
-      this.carousel.setIndex(index, options.animateSlide === true);
-      this.paintProduct(list[index], options.fly === true);
-      this.watchImage();
-      log("render", this.selectedId);
-    }
-
-    paintEmpty() {
-      this.detail.hidden = true;
-      this.badge.hidden = true;
-      this.empty.show(this.emptyCopy(), (kind) => this.onEmptyAction(kind));
-      this.formula.textContent = "Nema odabira";
-      this.sheetFormula.textContent = "Nema odabira";
-      this.sheetLine.textContent = "";
-      this.previewLabel.textContent = "Ništa nije odabrano";
-      this.setTotals(0);
-      this.orderButton.disabled = true;
-      this.orderButton.textContent = "Odaberi s police";
-      this.stack.replaceChildren();
-      this.sheetStack.replaceChildren();
-      const figure = document.createElement("figure");
-      figure.className = "slide";
-      figure.dataset.name = this.catalog.brand;
-      const img = document.createElement("img");
-      img.src = "assets/logo.jpg";
-      img.alt = "Logo Sweet Una";
-      img.addEventListener("error", () => {
-        throw new Error("[paintEmpty] Logo failed to load.");
-      });
-      figure.append(img);
-      this.carousel.setSlides([figure]);
-      this.counter.textContent = "Prazno";
-    }
-
-    paintProduct(product, fly) {
-      const list = this.currentList();
-      if (!list.length) {
-        throw new Error("[paintProduct] Shelf is empty.");
-      }
-      const index = list.findIndex((item) => item.id === product.id);
-      if (index < 0) {
-        throw new Error("[paintProduct] Product is not on the shelf: " + product.id);
-      }
-      this.empty.hide();
+      const signature = list.map((product) => product.id).join("|");
+      this.miss.hidden = true;
       this.detail.hidden = false;
       this.orderButton.disabled = false;
       this.orderButton.textContent = "Naruči";
-      const changedProduct = this.paintedId !== product.id;
-      this.paintedId = product.id;
-      if (product.badge) {
-        this.badge.hidden = false;
-        this.badge.textContent = product.badge;
-        if (changedProduct) {
-          this.popBadge();
-        }
-      } else {
-        this.badge.hidden = true;
+      if (signature !== this.signature) {
+        this.signature = signature;
+        this.paintMenu(list);
       }
-      this.productName.textContent = product.name;
+      if (!list.some((product) => product.id === this.selectedId)) {
+        this.selectedId = list[0].id;
+      }
+      this.paintProduct(this.catalog.product(this.selectedId));
+      log("render", this.selectedId);
+    }
+
+    paintMiss() {
+      this.menu.replaceChildren();
+      this.miss.hidden = false;
+      this.detail.hidden = true;
+      this.formula.textContent = "Nema odabira";
+      this.sheetFormula.textContent = "Nema odabira";
+      this.sheetLine.textContent = "";
+      this.previewLabel.textContent = "";
+      this.setTotals(0);
+      this.orderButton.disabled = true;
+      this.orderButton.textContent = "Odaberi s liste";
+      this.stack.replaceChildren();
+      this.stack.hidden = true;
+      this.sheetStack.replaceChildren();
+      this.sheetStack.hidden = true;
+    }
+
+    paintMenu(list) {
+      this.menu.replaceChildren();
+      list.forEach((product) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "row";
+        button.dataset.id = product.id;
+        button.setAttribute("aria-pressed", "false");
+        if (product.image) {
+          button.classList.add("has-photo");
+          button.append(this.rowMark(product));
+        }
+        button.append(this.rowCopy(product), this.rowEnd(product));
+        button.addEventListener("click", () => this.onRow(product.id));
+        this.menu.append(button);
+      });
+      log("paintMenu", String(list.length));
+    }
+
+    rowMark(product) {
+      if (!product.image) {
+        throw new Error("[rowMark] " + product.id + " has no photo.");
+      }
+      const img = document.createElement("img");
+      img.className = "row-thumb";
+      img.src = product.image;
+      img.alt = "";
+      img.addEventListener("error", () => {
+        throw new Error("[rowMark] Image failed: " + product.image);
+      });
+      return img;
+    }
+
+    rowCopy(product) {
+      const copy = document.createElement("span");
+      copy.className = "row-copy";
+      const name = document.createElement("span");
+      name.className = "row-name";
+      name.textContent = product.name;
+      const line = document.createElement("span");
+      line.className = "row-line";
+      line.textContent = product.line;
+      copy.append(name, line);
+      return copy;
+    }
+
+    rowEnd(product) {
+      const end = document.createElement("span");
+      end.className = "row-end";
+      const price = document.createElement("span");
+      price.className = "row-price";
+      price.textContent = this.money.format(product.price);
+      end.append(price);
+      if (product.badge) {
+        const badge = document.createElement("span");
+        badge.className = "flag flag-row";
+        badge.textContent = product.badge;
+        end.append(badge);
+      }
+      return end;
+    }
+
+    paintProduct(product) {
+      this.menu.querySelectorAll(".row").forEach((row) => {
+        row.setAttribute("aria-pressed", row.dataset.id === product.id ? "true" : "false");
+      });
       this.productSummary.textContent = product.summary;
-      this.unit.textContent = this.money.format(product.price) + " " + product.unitLabel;
+      const lines = Array.isArray(product.inside) ? product.inside : [];
+      this.insideButton.hidden = lines.length === 0;
+      const agreed = product.category === "torte" || product.category === "kolaci";
+      this.noteInput.placeholder = agreed ? "Ukus, veličina, koji dan" : "Npr. preuzimanje u subotu";
       const total = product.price * this.qty;
       const formula = this.money.format(product.price) + " × " + this.qty;
       this.formula.textContent = formula;
@@ -550,34 +536,19 @@
       this.setTotals(total);
       this.paintStack(this.stack, product, this.qty);
       this.paintStack(this.sheetStack, product, this.qty);
-      this.counter.textContent = (index + 1) + " / " + list.length;
-      if (!fly) {
-        this.pendingFrom = null;
-        return;
-      }
-      const pending = this.pendingFrom;
-      this.pendingFrom = null;
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          if (pending) {
-            const stage = this.carousel.currentImage();
-            if (!stage) {
-              throw new Error("[paintProduct] Stage image is missing.");
-            }
-            this.flight.flyRect(pending.rect, pending.src, stage);
-            return;
-          }
-          const stage = this.carousel.currentImage();
-          if (!stage) {
-            throw new Error("[paintProduct] Stage image is missing.");
-          }
-          this.flight.fly(stage, this.frontImage(this.stack));
-        });
+      const frame = this.frameFor(product.id);
+      this.frames.querySelectorAll(".frame").forEach((node) => {
+        node.classList.toggle("is-on", node === frame);
       });
     }
 
     paintStack(stack, product, qty) {
       stack.replaceChildren();
+      if (!product.image) {
+        stack.hidden = true;
+        return;
+      }
+      stack.hidden = false;
       const layers = Math.min(qty, 4);
       for (let depth = layers - 1; depth >= 0; depth -= 1) {
         const img = document.createElement("img");
@@ -588,20 +559,10 @@
       }
     }
 
-    frontImage(stack) {
-      const front = Array.from(stack.querySelectorAll("img")).find((img) => {
-        return img.style.getPropertyValue("--i").trim() === "0";
-      });
-      if (!front) {
-        throw new Error("[frontImage] Stack has no front image.");
-      }
-      return front;
-    }
-
     paintSuggest() {
       const query = this.query.trim();
       this.suggest.replaceChildren();
-      if (!query || this.search.fold(query).includes("tort")) {
+      if (!query) {
         this.suggest.hidden = true;
         this.searchInput.setAttribute("aria-expanded", "false");
         return;
@@ -618,17 +579,18 @@
         const button = document.createElement("button");
         button.type = "button";
         button.setAttribute("role", "option");
-        const img = document.createElement("img");
-        img.src = product.image;
-        img.alt = "";
+        if (product.image) {
+          const img = document.createElement("img");
+          img.src = product.image;
+          img.alt = "";
+          button.append(img);
+        }
         const name = document.createElement("span");
         name.textContent = product.name;
         const price = document.createElement("span");
         price.textContent = this.money.format(product.price);
-        button.append(img, name, price);
-        button.addEventListener("click", () => {
-          this.onSuggest(product, img.getBoundingClientRect(), img.src);
-        });
+        button.append(name, price);
+        button.addEventListener("click", () => this.onSuggest(product));
         item.append(button);
         this.suggest.append(item);
       });
@@ -636,47 +598,8 @@
       this.searchInput.setAttribute("aria-expanded", "true");
     }
 
-    buildSlide(product) {
-      const figure = document.createElement("figure");
-      figure.className = "slide";
-      figure.dataset.name = product.name;
-      const img = document.createElement("img");
-      img.src = product.image;
-      img.alt = product.alt;
-      img.draggable = false;
-      img.addEventListener("error", () => {
-        throw new Error("[buildSlide] Image failed to load: " + product.image);
-      });
-      figure.append(img);
-      return figure;
-    }
-
-    emptyCopy() {
-      if (this.emptyReason === "torte") {
-        return {
-          title: "Torte idu po dogovoru.",
-          body: "Na ovoj polici su božićne kutije i kolačići. Tortu Una radi po ukusu, veličini i datumu.",
-          actionLabel: "Pozovi Unu",
-          kind: "call"
-        };
-      }
-      if (this.emptyReason === "search") {
-        return {
-          title: "Nema tog na polici.",
-          body: "Pokušaj kokos, orah, kutija ili božić.",
-          actionLabel: "Očisti pretragu",
-          kind: "clear"
-        };
-      }
-      if (this.emptyReason === "filter") {
-        return {
-          title: "Nema te kombinacije.",
-          body: "Na ovoj polici nema odabranog ukusa. Vrati sve ukuse i ostaju stvari koje jesu tu.",
-          actionLabel: "Svi ukusi",
-          kind: "chips"
-        };
-      }
-      throw new Error("[emptyCopy] Unknown empty reason " + this.emptyReason);
+    frameFor(id) {
+      return this.frames.querySelector('[data-pick="' + id + '"]');
     }
 
     selectedProduct() {
@@ -692,37 +615,6 @@
       if (changed) {
         this.bump(this.totalNode.parentElement);
       }
-    }
-
-    watchImage() {
-      const img = this.carousel.currentImage();
-      if (!img) {
-        throw new Error("[watchImage] Slide has no image.");
-      }
-      const done = () => this.viewport.classList.remove("is-waiting");
-      const failed = () => {
-        throw new Error("[watchImage] Image failed: " + img.getAttribute("src"));
-      };
-      img.addEventListener("load", done, { once: true });
-      img.addEventListener("error", failed, { once: true });
-      if (!img.complete) {
-        this.viewport.classList.add("is-waiting");
-        return;
-      }
-      if (img.naturalWidth === 0) {
-        failed();
-        return;
-      }
-      done();
-    }
-
-    popBadge() {
-      if (S.Dom.reducedMotion()) {
-        return;
-      }
-      this.badge.classList.remove("is-pop");
-      void this.badge.offsetWidth;
-      this.badge.classList.add("is-pop");
     }
 
     bump(node) {

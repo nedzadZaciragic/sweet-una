@@ -32,13 +32,20 @@
     }
 
     score(product, query) {
-      const hay = this.fold([
+      const parts = [
         product.name,
+        product.line,
         product.summary,
         product.category,
-        product.tags.join(" "),
-        product.inside.join(" ")
-      ].join(" "));
+        product.tags.join(" ")
+      ];
+      if (Array.isArray(product.inside)) {
+        parts.push(product.inside.join(" "));
+      }
+      if (product.badge) {
+        parts.push(product.badge);
+      }
+      const hay = this.fold(parts.join(" "));
       if (hay.includes(query)) {
         return 5;
       }
