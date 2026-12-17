@@ -13,26 +13,52 @@
     phoneE164: "38761247879",
     products: [
       {
-        id: "torta",
-        name: "Torta",
+        id: "jagode",
+        name: "Jagode i bijela čokolada",
         price: 70,
         category: "torte",
         unitLabel: "po torti",
-        pictured: false,
-        tags: ["torta"],
-        line: "Cijela torta. Ukus i veličina idu u napomenu.",
-        summary: "Ovo pravi stalno, ne samo za praznik. U napomenu upiši ukus, veličinu i dan, pa Una potvrdi."
+        pictured: true,
+        tags: ["torta", "jagode"],
+        line: "Torta s jagodama i bijelom čokoladom. Za proslavu i goste.",
+        image: "assets/torta-jagode.jpg",
+        alt: "Torta s jagodama i bijelom čokoladom"
       },
       {
-        id: "kolac",
-        name: "Kolač",
-        price: 36,
-        category: "kolaci",
-        unitLabel: "po kolaču",
-        pictured: false,
-        tags: ["kolač"],
-        line: "Iz kalupa, za kuću ili goste. Ukus po dogovoru.",
-        summary: "Kolač iz kalupa. Napiši ukus i koliko vas je, Una ti javi kad je gotov."
+        id: "orasi",
+        name: "Torta s orasima",
+        price: 70,
+        category: "torte",
+        unitLabel: "po torti",
+        pictured: true,
+        tags: ["torta", "orasi"],
+        line: "Bijela torta s orasima. Uz kavu, kad dođu gosti.",
+        image: "assets/torta-orasi-bijela.jpg",
+        alt: "Bijela torta s orasima"
+      },
+      {
+        id: "rodjendan",
+        name: "Rođendanska torta",
+        price: 70,
+        category: "torte",
+        unitLabel: "po torti",
+        pictured: true,
+        tags: ["torta", "rođendan"],
+        line: "Rođendanska torta s orasima. Napišite kome je i koji dan.",
+        image: "assets/torta-rodjendanska.jpg",
+        alt: "Rođendanska torta s orasima"
+      },
+      {
+        id: "bijela-glazura",
+        name: "Bijela glazura",
+        price: 70,
+        category: "torte",
+        unitLabel: "po torti",
+        pictured: true,
+        tags: ["torta", "jagode"],
+        line: "Torta s bijelom glazurom i jagodama. Za kavu ili poklon.",
+        image: "assets/torta-bijela-glazura.jpg",
+        alt: "Torta s bijelom glazurom i jagodama"
       },
       {
         id: "pladanj-kolacica",
@@ -41,12 +67,10 @@
         category: "kolacici",
         unitLabel: "po pladnju",
         pictured: true,
-        tags: ["kolačići", "čokolada"],
-        line: "Čokoladni kolačići, izneseni onako kako stoje.",
+        tags: ["kolačići"],
+        line: "Pladanj kolačića za goste.",
         image: "assets/pladanj.jpg",
-        alt: "Pladanj čokoladnih kolačića na stolu, s karticom Sweet Una i teglom za kolačiće iza",
-        summary: "Pun pladanj čokoladnih kolačića, istih onih sa slike, kad neko svrati.",
-        inside: ["Čokoladni kolačići"]
+        alt: "Pladanj kolačića"
       },
       {
         id: "poklon-kutija",
@@ -55,19 +79,10 @@
         category: "kutije",
         unitLabel: "po kutiji",
         pictured: true,
-        tags: ["kutija", "poklon", "čokolada"],
-        line: "Miješano i spakovano, za nositi.",
+        tags: ["kutija", "poklon"],
+        line: "Miješana kutija za poklon.",
         image: "assets/poklon-kutija.jpg",
-        alt: "Otvorena poklon kutija: keksi u šećeru, čokoladne kocke, bijela glazura, sezam kuglice i kartica na poklopcu",
-        summary: "Kutija za poklon. Unutra je miješano, spakovano, s karticom na poklopcu.",
-        inside: [
-          "Keksi u šećeru",
-          "Čokoladne kocke",
-          "Kocke s bijelom glazurom",
-          "Kuglice u sezamu",
-          "Keksi s posipom",
-          "Voćni kolačići"
-        ]
+        alt: "Poklon kutija kolačića"
       },
       {
         id: "bozicna-kutija",
@@ -77,19 +92,10 @@
         unitLabel: "po kutiji",
         pictured: true,
         badge: "Decembar",
-        tags: ["božić", "kutija", "čokolada", "orah", "kokos"],
-        line: "Samo decembar. Miješana kutija sa stola.",
+        tags: ["božić", "kutija"],
+        line: "Božićna kutija, samo u decembru.",
         image: "assets/bozicna-kutija.jpg",
-        alt: "Otvorena božićna kutija: čokoladni kolačići, brownie s orahom, kokos, kuglice i keksi s posipom",
-        summary: "Praznična kutija sa stola. Čokoladni kolačići, brownie s orahom, kokos, kuglice, keksi s posipom i čokoladne pločice.",
-        inside: [
-          "Čokoladni kolačići",
-          "Brownie s orahom",
-          "Kokos štapić",
-          "Čokoladne kuglice",
-          "Keksi s posipom",
-          "Čokoladne pločice"
-        ]
+        alt: "Božićna kutija kolačića"
       }
     ]
   };
@@ -131,7 +137,7 @@
           throw new Error("[assert] Duplicate id " + product.id);
         }
         ids[product.id] = true;
-        ["id", "name", "category", "unitLabel", "line", "summary"].forEach((key) => {
+        ["id", "name", "category", "unitLabel", "line"].forEach((key) => {
           if (typeof product[key] !== "string" || product[key].trim() === "") {
             throw new Error("[assert] " + product.id + " is missing " + key);
           }
@@ -153,10 +159,7 @@
           if (typeof product.alt !== "string" || product.alt.trim() === "") {
             throw new Error("[assert] " + product.id + " is missing alt.");
           }
-          if (!Array.isArray(product.inside) || product.inside.length === 0) {
-            throw new Error("[assert] " + product.id + " has no inside list.");
-          }
-        } else if (product.image || product.alt || product.inside) {
+        } else if (product.image || product.alt) {
           throw new Error("[assert] " + product.id + " has no photo, so it cannot carry an image or an inside list.");
         }
         if (Array.isArray(product.inside)) {

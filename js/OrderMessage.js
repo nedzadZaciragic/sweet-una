@@ -52,7 +52,7 @@
       if (order.note && order.note.trim() !== "") {
         lines.push("Napomena: " + order.note.trim());
       }
-      lines.push("Javi mi kada mogu preuzeti.");
+      lines.push("Javite mi kada mogu preuzeti.");
       const text = lines.join("\n");
       const url = "https://wa.me/" + this.phoneE164 + "?text=" + encodeURIComponent(text);
       log("build", order.items.length + " lines = " + total);
