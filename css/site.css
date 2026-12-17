@@ -1327,12 +1327,275 @@ html.has-cart body {
   }
 
   .table {
-    margin-bottom: -36px;
-    position: relative;
-    z-index: 2;
+    margin-bottom: 0;
   }
 
   .desk {
-    padding-top: 72px;
+    padding-top: 8px;
+  }
+}
+
+.hero-layout {
+  display: grid;
+  gap: 22px;
+  align-items: end;
+}
+
+.hero-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.hero-cta,
+.contact-wa {
+  flex: 0 0 auto;
+  width: auto;
+  margin-top: 16px;
+}
+
+.cakes-section,
+.steps-section {
+  padding: 28px 0 8px;
+}
+
+.cake-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.cake {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--white);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(125, 47, 58, 0.16);
+  box-shadow: 8px 16px 28px rgba(48, 24, 20, 0.08);
+}
+
+.cake img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.cake-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 14px;
+  min-width: 0;
+}
+
+.cake h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.cake-copy p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.cake-price {
+  color: var(--ink) !important;
+  font-weight: 600;
+}
+
+.btn-want,
+.cake-less {
+  min-height: 44px;
+  border-radius: 999px;
+}
+
+.btn-want {
+  border: 1px solid var(--rose);
+  background: transparent;
+  color: var(--rose);
+  font-weight: 600;
+}
+
+.btn-want[aria-pressed="true"] {
+  background: var(--rose);
+  color: var(--white);
+}
+
+.cake-less {
+  align-self: flex-start;
+}
+
+.steps {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  background: var(--white);
+  border-radius: 22px;
+}
+
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f3d5d8;
+  color: var(--rose);
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+
+.steps strong {
+  display: block;
+}
+
+.steps p {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+}
+
+.logo-small {
+  width: 120px !important;
+  height: auto;
+  border-radius: 24px;
+}
+
+@media (max-width: 720px) {
+  .hero-copy h1 {
+    font-size: clamp(2.35rem, 10vw, 3.2rem);
+    line-height: 1.02;
+  }
+
+  .row,
+  .row.has-photo {
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .row-end {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .row-name,
+  .row-line,
+  .cake h3,
+  .cake-copy p {
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+
+  .row-name {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-layout {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 48px;
+  }
+
+  .hero-photo {
+    aspect-ratio: 4 / 5;
+    max-height: 680px;
+  }
+
+  .cake-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.top,
+.hero {
+  background: #f6e7e4;
+}
+
+.top {
+  backdrop-filter: none;
+}
+
+.brand img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.brand strong {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.hero-layout {
+  align-items: center;
+}
+
+.hero-photo {
+  order: -1;
+  box-shadow: none;
+  border-radius: 28px;
+}
+
+.hero-copy h1 {
+  font-weight: 500;
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.script {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: 1.45em;
+  line-height: 0.9;
+  color: var(--rose);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.hero-actions .btn-primary,
+.hero-actions .btn-quiet {
+  flex: 0 0 auto;
+  width: auto;
+  margin-top: 0;
+}
+
+@media (min-width: 800px) {
+  .hero-photo {
+    order: 0;
   }
 }

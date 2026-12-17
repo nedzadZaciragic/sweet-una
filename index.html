@@ -4,26 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#efeae8">
-  <title>Sweet Una — torte, kolače i kolačiće</title>
-  <meta name="description" content="Una peče kod kuće torte, kolače i kolačiće. U decembru je na stolu i božićna kutija. Naruči porukom, 061 247 879.">
+  <title>Sweet Una, domaće torte i kolači</title>
+  <meta name="description" content="Domaće torte i kolači po narudžbi, u Sarajevu. Javite ukus i datum. 061 247 879.">
   <link rel="icon" href="assets/logo.jpg">
-  <link rel="preload" as="image" href="assets/pladanj.jpg">
+  <link rel="preload" as="image" href="assets/torta-jagode.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css?v=3">
-  <link rel="stylesheet" href="css/site.css?v=3">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Great+Vibes&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=5">
 </head>
 <body>
-  <a class="skip" href="#naruci">Na narudžbu</a>
+  <a class="skip" href="#torte">Na torte</a>
   <header class="top" data-header>
     <div class="wrap top-inner">
       <a class="brand" href="#vrh">
         <img src="assets/logo.jpg" alt="" data-critical>
-        <span>
-          <strong data-brand>Sweet Una</strong>
-          <small>Domaće slatko</small>
-        </span>
+        <strong data-brand>Sweet Una</strong>
       </a>
       <a class="fab" data-phone href="tel:+38761247879">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -34,67 +31,117 @@
     </div>
   </header>
   <main id="vrh">
-    <section class="hero snap">
-      <div class="wrap hero-copy stagger">
-        <h1>Una peče kod kuće.</h1>
-        <p class="dek">Torte, kolače i kolačiće. Nema radnje, ima sto i rernu. Decembar je samo dodao božićnu kutiju pored onoga što pravi inače.</p>
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <h1>Malo slatkog za <span class="script">lijepe trenutke</span></h1>
+          <p class="dek">Domaće torte i kolači po narudžbi, u Sarajevu.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#naruci">Naruči tortu</a>
+            <a class="btn-quiet" href="#torte">Pogledaj ponudu</a>
+          </div>
+        </div>
+        <img class="hero-photo" src="assets/torta-jagode.jpg" alt="Torta s jagodama i bijelom čokoladom" data-critical>
       </div>
     </section>
-    <section class="table" aria-label="Sa njenog stola">
+    <section class="cakes-section" id="torte" aria-label="Torte">
       <div class="wrap">
-        <div class="frames" data-frames>
-          <figure class="frame" data-pick="pladanj-kolacica">
-            <button type="button">
-              <img src="assets/pladanj.jpg" alt="Pladanj čokoladnih kolačića na stolu, s karticom i teglom za kolačiće iza" data-critical>
-              <span class="cap">
-                <strong>Pladanj</strong>
-                <span>Kad neko svrati. Čokoladni kolačići, kartica, tegla iza.</span>
-              </span>
-            </button>
-          </figure>
-          <figure class="frame" data-pick="poklon-kutija">
-            <button type="button">
-              <img src="assets/poklon-kutija.jpg" alt="Otvorena poklon kutija miješanih kolačića, kocki i kuglica, kartica na poklopcu" data-critical>
-              <span class="cap">
-                <strong>Kutija</strong>
-                <span>Za nositi. Miješano, spakovano, kartica na poklopcu.</span>
-              </span>
-            </button>
-          </figure>
-          <figure class="frame" data-pick="bozicna-kutija">
-            <button type="button">
-              <span class="flag">Decembar</span>
-              <img src="assets/bozicna-kutija.jpg" alt="Otvorena božićna kutija: čokoladni kolačići, brownie s orahom, kokos, kuglice i keksi s posipom" data-critical>
-              <span class="cap">
-                <strong>Božić</strong>
-                <span>Ista ruka, praznična kutija. Ovo je decembar, ne cijela ponuda.</span>
-              </span>
-            </button>
-          </figure>
+        <h2 class="menu-title">Torte</h2>
+        <p class="dek">Četiri koje Una već peče. Cijena je za cijelu tortu. U napomenu dopišite dan.</p>
+        <div class="cake-grid">
+          <article class="cake" data-cake="jagode">
+            <img src="assets/torta-jagode.jpg" alt="Torta s jagodama i bijelom čokoladom" data-critical>
+            <div class="cake-copy">
+              <h3>Jagode i bijela čokolada</h3>
+              <p>Torta s jagodama i bijelom čokoladom. Za proslavu i goste.</p>
+              <p class="cake-price">70 KM</p>
+              <button type="button" class="btn-quiet cake-less" data-minus="jagode" hidden>Manje</button>
+              <button type="button" class="btn-want" data-want="jagode">Želim ovakvu</button>
+            </div>
+          </article>
+          <article class="cake" data-cake="orasi">
+            <img src="assets/torta-orasi-bijela.jpg" alt="Bijela torta s orasima" data-critical>
+            <div class="cake-copy">
+              <h3>Torta s orasima</h3>
+              <p>Bijela torta s orasima. Uz kavu, kad dođu gosti.</p>
+              <p class="cake-price">70 KM</p>
+              <button type="button" class="btn-quiet cake-less" data-minus="orasi" hidden>Manje</button>
+              <button type="button" class="btn-want" data-want="orasi">Želim ovakvu</button>
+            </div>
+          </article>
+          <article class="cake" data-cake="rodjendan">
+            <img src="assets/torta-rodjendanska.jpg" alt="Rođendanska torta s orasima" data-critical>
+            <div class="cake-copy">
+              <h3>Rođendanska torta</h3>
+              <p>Rođendanska torta s orasima. Napišite kome je i koji dan.</p>
+              <p class="cake-price">70 KM</p>
+              <button type="button" class="btn-quiet cake-less" data-minus="rodjendan" hidden>Manje</button>
+              <button type="button" class="btn-want" data-want="rodjendan">Želim ovakvu</button>
+            </div>
+          </article>
+          <article class="cake" data-cake="bijela-glazura">
+            <img src="assets/torta-bijela-glazura.jpg" alt="Torta s bijelom glazurom i jagodama" data-critical>
+            <div class="cake-copy">
+              <h3>Bijela glazura</h3>
+              <p>Torta s bijelom glazurom i jagodama. Za kavu ili poklon.</p>
+              <p class="cake-price">70 KM</p>
+              <button type="button" class="btn-quiet cake-less" data-minus="bijela-glazura" hidden>Manje</button>
+              <button type="button" class="btn-want" data-want="bijela-glazura">Želim ovakvu</button>
+            </div>
+          </article>
         </div>
       </div>
     </section>
-    <section class="desk snap" id="naruci">
+    <section class="desk" id="naruci">
       <div class="wrap">
-        <h2 class="menu-title">Šta pravi</h2>
-        <p class="dek">Torta i kolač nemaju sliku jer svaki put idu drugačije. Tri stvari iznad su sa stola, onakve kakve jesu.</p>
-        <div class="menu stagger" data-menu></div>
+        <h2 class="menu-title">Kolači i kutije</h2>
+        <p class="dek">Za goste, poklon ili decembar. Dodajte u narudžbu, cijena je odmah tu.</p>
+        <div class="menu" data-menu></div>
       </div>
     </section>
-    <section class="story snap">
+    <section class="steps-section">
+      <div class="wrap">
+        <h2 class="menu-title">Kako naručiti</h2>
+        <ol class="steps">
+          <li>
+            <span>1</span>
+            <div>
+              <strong>Odaberite</strong>
+              <p>Tortu, kolač ili kutiju.</p>
+            </div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>
+              <strong>Pošaljite ukus i datum</strong>
+              <p>Una Vam javi kad može.</p>
+            </div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>
+              <strong>Preuzmite</strong>
+              <p>Dogovorite se gdje i kada.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="story" id="kontakt">
       <div class="wrap story-grid">
-        <img src="assets/logo.jpg" alt="Logo Sweet Una, homemade sweets" data-critical>
+        <img class="logo-small" src="assets/logo.jpg" alt="Logo Sweet Una" data-critical>
         <div>
-          <h2>Javi šta treba.</h2>
-          <p>Ako je torta, napiši ukus i dan. Ako je kutija, dovoljna je količina. Una javi kad možeš doći po svoje. Broj je onaj s njene kartice.</p>
+          <h2>Javite se.</h2>
+          <p>Po narudžbi, u Sarajevu. Recite ukus i datum.</p>
           <a class="phone" data-phone href="tel:+38761247879">061 247 879</a>
+          <a class="btn-primary contact-wa" href="https://wa.me/38761247879">WhatsApp</a>
         </div>
       </div>
     </section>
   </main>
   <footer>
     <div class="wrap">
-      <p>Sweet Una · Homemade sweets · <a data-phone href="tel:+38761247879">061 247 879</a></p>
+      <p>Sweet Una · Sarajevo · <a data-phone href="tel:+38761247879">061 247 879</a></p>
     </div>
   </footer>
   <div class="actionbar" data-actionbar hidden>
@@ -115,7 +162,7 @@
         <h2 id="sheet-title">Narudžba</h2>
         <button type="button" class="btn-quiet" data-sheet-close>Zatvori</button>
       </div>
-      <div class="stack" data-sheet-stack></div>
+      <div class="stack" data-sheet-stack hidden></div>
       <p class="sheet-line" data-sheet-line></p>
       <p class="formula" data-sheet-formula></p>
       <p class="total-num"><span data-sheet-total aria-live="polite"></span> <span class="km">KM</span></p>
@@ -129,7 +176,7 @@
         </label>
         <p class="field-error" data-error-phone></p>
         <label class="field">Napomena
-          <textarea id="napomena" data-note-input maxlength="240" placeholder="Ukus, veličina, koji dan"></textarea>
+          <textarea id="napomena" data-note-input maxlength="240" placeholder="Ukus i datum"></textarea>
         </label>
         <button type="submit" class="btn-primary" data-send>
           <span data-ring hidden>
@@ -138,29 +185,25 @@
               <circle class="ring-value" data-ring-value cx="18" cy="18" r="15"></circle>
             </svg>
           </span>
-          <span data-send-label>Pošalji Unu</span>
+          <span data-send-label>Pošalji Uni</span>
         </button>
       </form>
     </div>
   </div>
   <div class="toast" data-toast role="status" aria-live="polite"></div>
-  <div class="popover" data-popover hidden role="dialog" aria-modal="false">
-    <h3 data-popover-title></h3>
-    <ul data-popover-list></ul>
-  </div>
   <noscript>
-    <p class="fatal">Stranica treba JavaScript da bi košarica i narudžba radile.</p>
+    <p class="fatal">Stranica treba JavaScript da bi narudžba radila. Možete i pozvati 061 247 879.</p>
   </noscript>
-  <script src="js/Logger.js?v=3"></script>
-  <script src="js/Dom.js?v=3"></script>
-  <script src="js/Money.js?v=3"></script>
-  <script src="js/Catalog.js?v=3"></script>
-  <script src="js/RollingNumber.js?v=3"></script>
-  <script src="js/BottomSheet.js?v=3"></script>
-  <script src="js/Toast.js?v=3"></script>
-  <script src="js/Popover.js?v=3"></script>
-  <script src="js/ProgressRing.js?v=3"></script>
-  <script src="js/OrderMessage.js?v=3"></script>
-  <script src="js/App.js?v=3"></script>
+  <script src="js/Logger.js?v=5"></script>
+  <script src="js/Dom.js?v=5"></script>
+  <script src="js/Money.js?v=5"></script>
+  <script src="js/Catalog.js?v=5"></script>
+  <script src="js/RollingNumber.js?v=5"></script>
+  <script src="js/BottomSheet.js?v=5"></script>
+  <script src="js/Toast.js?v=5"></script>
+  <script src="js/Popover.js?v=5"></script>
+  <script src="js/ProgressRing.js?v=5"></script>
+  <script src="js/OrderMessage.js?v=5"></script>
+  <script src="js/App.js?v=5"></script>
 </body>
 </html>
