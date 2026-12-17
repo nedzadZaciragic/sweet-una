@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#efeae8">
+  <title>Sweet Una — Božićna kolekcija</title>
+  <meta name="description" content="Sweet Una peče kod kuće torte, kolače i kolačiće. Božićna kutija je prva na polici. Naruči i javi se Uni.">
+  <link rel="icon" href="assets/logo.jpg">
+  <link rel="preload" as="image" href="assets/bozicna-kutija.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#naruci">Na narudžbu</a>
+  <header class="top" data-header>
+    <div class="wrap top-inner">
+      <a class="brand" href="#vrh">
+        <img src="assets/logo.jpg" alt="" data-critical>
+        <span>
+          <strong data-brand>Sweet Una</strong>
+          <small>Domaće slatko</small>
+        </span>
+      </a>
+      <label class="search" data-search-label>
+        <span class="search-label" id="trazi">Traži</span>
+        <input id="pretraga" data-search type="search" placeholder="kokos, orah, božić" aria-labelledby="trazi" aria-autocomplete="list" aria-expanded="false" aria-controls="prijedlozi" autocomplete="off" spellcheck="false">
+        <ul class="suggest" id="prijedlozi" data-suggest role="listbox" hidden></ul>
+      </label>
+      <a class="fab" data-phone href="tel:+38761247879">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 4h3l1 3-2 1c1 3 3 5 6 6l1-2 3 1v3c-6 1-11-4-12-12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+        </svg>
+        <span>Pozovi</span>
+      </a>
+    </div>
+  </header>
+  <main id="vrh">
+    <section class="hero snap">
+      <div class="wrap hero-grid">
+        <div class="hero-copy stagger">
+          <p class="kicker">Božićna kolekcija</p>
+          <h1>Božić je na stolu.</h1>
+          <p class="dek">Una peče kod kuće torte, kolače i kolačiće. Ove sedmice prva je božićna kutija. Pogledaj šta je unutra i pošalji narudžbu.</p>
+        </div>
+        <div class="slab">
+          <div class="viewport" data-viewport>
+            <div class="track" data-track>
+              <figure class="slide">
+                <img src="assets/bozicna-kutija.jpg" alt="Otvorena božićna kutija: čokoladni kolačići, brownie s orahom, kokos, kuglice i keksi s posipom">
+              </figure>
+            </div>
+            <p class="badge" data-badge>Božić</p>
+          </div>
+          <div class="lip">
+            <button type="button" data-prev>Nazad</button>
+            <p class="counter" data-counter>1 / 2</p>
+            <div class="dots" data-dots></div>
+            <button type="button" data-next>Dalje</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="desk snap" id="naruci">
+      <div class="wrap">
+        <p class="hint" data-hint hidden></p>
+        <div class="segments" data-segments role="group" aria-label="Polica">
+          <button type="button" class="segment" data-value="kutije" aria-pressed="true">Kutije</button>
+          <button type="button" class="segment" data-value="kolacici">Kolačići</button>
+          <button type="button" class="segment" data-value="torte">Torte</button>
+        </div>
+        <div class="filter-row">
+          <p id="ukus">Ukus</p>
+          <div class="chips" data-chips role="group" aria-labelledby="ukus">
+            <button type="button" data-value="sve" aria-pressed="true">Sve</button>
+            <button type="button" data-value="čokolada">Čokolada</button>
+            <button type="button" data-value="orah">Orah</button>
+            <button type="button" data-value="kokos">Kokos</button>
+            <button type="button" data-value="poklon">Poklon</button>
+          </div>
+        </div>
+        <div class="empty" data-empty hidden>
+          <img src="assets/logo.jpg" alt="">
+          <h2 data-empty-title></h2>
+          <p data-empty-body></p>
+          <button type="button" class="btn-quiet" data-empty-action></button>
+        </div>
+        <article class="detail" data-detail>
+          <div class="detail-copy">
+            <h2 data-product-name>Božićna kutija</h2>
+            <p class="summary" data-product-summary>Mješovita praznična kutija sa stola: čokoladni kolačići, brownie s orahom, kokos štapić, čokoladne kuglice, keksi s posipom i čokoladne pločice.</p>
+            <button type="button" class="btn-quiet" data-inside>Šta je unutra</button>
+            <p class="unit" data-unit>55 KM po kutiji</p>
+          </div>
+          <div class="detail-buy">
+            <div class="stepper" data-stepper>
+              <button type="button" class="step" data-dec>Manje</button>
+              <span class="qty" data-qty>1</span>
+              <button type="button" class="step" data-inc>Više</button>
+            </div>
+            <div class="preview" data-preview>
+              <div class="stack" data-stack>
+                <img src="assets/bozicna-kutija.jpg" alt="" style="--i:0">
+              </div>
+              <p data-preview-label>1 × Božićna kutija</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="story snap">
+      <div class="wrap story-grid">
+        <img src="assets/logo.jpg" alt="Logo Sweet Una, homemade sweets" data-critical>
+        <div>
+          <p class="eyebrow">Cakes · Cookies · Tasty Moments</p>
+          <h2>Pečeno kod kuće.</h2>
+          <p>Nema izloga. Ima rerna, kutija i dogovor. Kolači, torte i kolačići idu sa stola do tebe. Javi se, pa se nađemo za preuzimanje.</p>
+          <a class="phone" data-phone href="tel:+38761247879">061 247 879</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>Sweet Una · Homemade sweets · <a data-phone href="tel:+38761247879">061 247 879</a></p>
+    </div>
+  </footer>
+  <div class="actionbar">
+    <div class="wrap action-inner">
+      <div>
+        <p class="total-label">Ukupno</p>
+        <p class="formula" data-formula>55 KM × 1</p>
+        <p class="total-num"><span data-total aria-live="polite">55</span> <span class="km">KM</span></p>
+      </div>
+      <button type="button" class="btn-primary" data-order>Naruči</button>
+    </div>
+  </div>
+  <div class="sheet-root" data-sheet hidden>
+    <div class="scrim" data-scrim></div>
+    <div class="sheet" data-sheet-panel role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="handle" data-handle></div>
+      <div class="sheet-head">
+        <h2 id="sheet-title">Narudžba</h2>
+        <button type="button" class="btn-quiet" data-sheet-close>Zatvori</button>
+      </div>
+      <div class="stack" data-sheet-stack></div>
+      <p class="sheet-line" data-sheet-line>Božićna kutija × 1</p>
+      <p class="formula" data-sheet-formula>55 KM × 1</p>
+      <p class="total-num"><span data-sheet-total aria-live="polite">55</span> <span class="km">KM</span></p>
+      <form class="form" data-form>
+        <label class="field">Ime
+          <input id="ime" data-name-input type="text" autocomplete="name" maxlength="80">
+        </label>
+        <p class="field-error" data-error-name></p>
+        <label class="field">Telefon
+          <input id="telefon" data-phone-input type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="061 247 879">
+        </label>
+        <p class="field-error" data-error-phone></p>
+        <label class="field">Napomena
+          <textarea id="napomena" data-note-input maxlength="240" placeholder="Npr. preuzimanje u subotu"></textarea>
+        </label>
+        <button type="submit" class="btn-primary" data-send>
+          <span data-ring hidden>
+            <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="ring-track" cx="18" cy="18" r="15"></circle>
+              <circle class="ring-value" data-ring-value cx="18" cy="18" r="15"></circle>
+            </svg>
+          </span>
+          <span data-send-label>Pošalji Unu</span>
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+  <div class="popover" data-popover hidden role="dialog" aria-modal="false">
+    <h3 data-popover-title></h3>
+    <ul data-popover-list></ul>
+  </div>
+  <noscript>
+    <p class="fatal">Stranica treba JavaScript da bi pretraga i narudžba radile.</p>
+  </noscript>
+  <script src="js/Logger.js"></script>
+  <script src="js/Dom.js"></script>
+  <script src="js/Money.js"></script>
+  <script src="js/Catalog.js"></script>
+  <script src="js/ForgivingSearch.js"></script>
+  <script src="js/RollingNumber.js"></script>
+  <script src="js/Carousel.js"></script>
+  <script src="js/SegmentedControl.js"></script>
+  <script src="js/ChipSet.js"></script>
+  <script src="js/Stepper.js"></script>
+  <script src="js/BottomSheet.js"></script>
+  <script src="js/Toast.js"></script>
+  <script src="js/Popover.js"></script>
+  <script src="js/ProgressRing.js"></script>
+  <script src="js/EmptyState.js"></script>
+  <script src="js/SharedFlight.js"></script>
+  <script src="js/OrderMessage.js"></script>
+  <script src="js/App.js"></script>
+</body>
+</html>

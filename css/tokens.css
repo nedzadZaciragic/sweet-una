@@ -1,0 +1,16 @@
+:root {
+  --ink: #241612;
+  --ink-soft: #6a534c;
+  --paper: #efeae8;
+  --paper-2: #f7f3f0;
+  --counter: #e3d9d1;
+  --white: #fffaf8;
+  --rose: #7d2f3a;
+  --rose-deep: #692833;
+  --line: rgba(36, 22, 18, 0.14);
+  --shadow: 16px 28px 46px rgba(48, 24, 20, 0.16);
+  --serif: "Fraunces", "Palatino Linotype", Palatino, serif;
+  --sans: "Schibsted Grotesk", "Segoe UI", sans-serif;
+  --spring: cubic-bezier(0.2, 1.25, 0.3, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
