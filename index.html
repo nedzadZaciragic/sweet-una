@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/tokens.css?v=3">
+  <link rel="stylesheet" href="css/site.css?v=3">
 </head>
 <body>
   <a class="skip" href="#naruci">Na narudžbu</a>
@@ -25,11 +25,6 @@
           <small>Domaće slatko</small>
         </span>
       </a>
-      <label class="search" data-search-label>
-        <span class="search-label" id="trazi">Traži</span>
-        <input id="pretraga" data-search type="search" placeholder="torta, kolač, božić" aria-labelledby="trazi" aria-autocomplete="list" aria-expanded="false" aria-controls="prijedlozi" autocomplete="off" spellcheck="false">
-        <ul class="suggest" id="prijedlozi" data-suggest role="listbox" hidden></ul>
-      </label>
       <a class="fab" data-phone href="tel:+38761247879">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 4h3l1 3-2 1c1 3 3 5 6 6l1-2 3 1v3c-6 1-11-4-12-12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -84,25 +79,6 @@
         <h2 class="menu-title">Šta pravi</h2>
         <p class="dek">Torta i kolač nemaju sliku jer svaki put idu drugačije. Tri stvari iznad su sa stola, onakve kakve jesu.</p>
         <div class="menu stagger" data-menu></div>
-        <div class="miss" data-miss hidden>
-          <p>Nema toga na listi. Traži tortu, kolač, kutiju ili božić.</p>
-          <button type="button" class="btn-quiet" data-clear>Očisti pretragu</button>
-        </div>
-        <article class="picked" data-detail>
-          <p class="summary" data-product-summary></p>
-          <button type="button" class="btn-quiet" data-inside>Šta je unutra</button>
-          <div class="detail-buy">
-            <div class="stepper" data-stepper>
-              <button type="button" class="step" data-dec>Manje</button>
-              <span class="qty" data-qty>1</span>
-              <button type="button" class="step" data-inc>Više</button>
-            </div>
-            <div class="preview" data-preview>
-              <div class="stack" data-stack></div>
-              <p data-preview-label></p>
-            </div>
-          </div>
-        </article>
       </div>
     </section>
     <section class="story snap">
@@ -121,7 +97,7 @@
       <p>Sweet Una · Homemade sweets · <a data-phone href="tel:+38761247879">061 247 879</a></p>
     </div>
   </footer>
-  <div class="actionbar">
+  <div class="actionbar" data-actionbar hidden>
     <div class="wrap action-inner">
       <div>
         <p class="total-label">Ukupno</p>
@@ -173,20 +149,18 @@
     <ul data-popover-list></ul>
   </div>
   <noscript>
-    <p class="fatal">Stranica treba JavaScript da bi pretraga i narudžba radile.</p>
+    <p class="fatal">Stranica treba JavaScript da bi košarica i narudžba radile.</p>
   </noscript>
-  <script src="js/Logger.js"></script>
-  <script src="js/Dom.js"></script>
-  <script src="js/Money.js"></script>
-  <script src="js/Catalog.js"></script>
-  <script src="js/ForgivingSearch.js"></script>
-  <script src="js/RollingNumber.js"></script>
-  <script src="js/Stepper.js"></script>
-  <script src="js/BottomSheet.js"></script>
-  <script src="js/Toast.js"></script>
-  <script src="js/Popover.js"></script>
-  <script src="js/ProgressRing.js"></script>
-  <script src="js/OrderMessage.js"></script>
-  <script src="js/App.js"></script>
+  <script src="js/Logger.js?v=3"></script>
+  <script src="js/Dom.js?v=3"></script>
+  <script src="js/Money.js?v=3"></script>
+  <script src="js/Catalog.js?v=3"></script>
+  <script src="js/RollingNumber.js?v=3"></script>
+  <script src="js/BottomSheet.js?v=3"></script>
+  <script src="js/Toast.js?v=3"></script>
+  <script src="js/Popover.js?v=3"></script>
+  <script src="js/ProgressRing.js?v=3"></script>
+  <script src="js/OrderMessage.js?v=3"></script>
+  <script src="js/App.js?v=3"></script>
 </body>
 </html>

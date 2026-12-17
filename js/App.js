@@ -7,12 +7,13 @@
 
   const S = root.SweetUna;
   const log = (method, message) => root.SweetUna.Logger.write(method, message);
+  const CART_MARK = "\uD83D\uDED2";
 
   class App {
     static boot() {
       const need = [
-        "Logger", "Dom", "Money", "Catalog", "CATALOG", "ForgivingSearch",
-        "RollingNumber", "Stepper", "BottomSheet", "Toast", "Popover",
+        "Logger", "Dom", "Money", "Catalog", "CATALOG",
+        "RollingNumber", "BottomSheet", "Toast", "Popover",
         "ProgressRing", "OrderMessage"
       ];
       need.forEach((name) => {
@@ -45,19 +46,14 @@
 
     constructor(doc) {
       this.doc = doc;
-      this.qty = 1;
-      this.query = "";
-      this.selectedId = "torta";
-      this.suggestIndex = -1;
+      this.cart = {};
       this.sending = false;
       this.sendTimers = [];
-      this.signature = "";
     }
 
     start() {
       log("start", "Sweet Una");
       this.catalog = S.Catalog.load();
-      this.search = new S.ForgivingSearch(this.catalog.products);
       this.money = S.Money;
       this.bindPhoneLinks();
       this.cacheDom();
@@ -70,10 +66,10 @@
       this.ring = new S.ProgressRing(this.ringNode);
       this.orderMessage = new S.OrderMessage(this.catalog);
       this.sheet = new S.BottomSheet(this.sheetRoot, () => this.onSheetClose());
-      this.stepper = new S.Stepper(this.stepperRoot, (event) => this.onQty(event));
       this.bind();
-      this.render();
-      log("start", "ready " + this.selectedId);
+      this.paintMenu(this.catalog.products);
+      this.paintCart();
+      log("start", "ready, cart empty");
     }
 
     bindPhoneLinks() {
@@ -94,20 +90,9 @@
       const required = (selector) => S.Dom.required(this.doc, selector);
       this.header = required("[data-header]");
       this.brandNode = required("[data-brand]");
-      this.searchLabel = required("[data-search-label]");
-      this.searchInput = required("[data-search]");
-      this.suggest = required("[data-suggest]");
       this.frames = required("[data-frames]");
       this.menu = required("[data-menu]");
-      this.miss = required("[data-miss]");
-      this.clearButton = required("[data-clear]");
-      this.detail = required("[data-detail]");
-      this.productSummary = required("[data-product-summary]");
-      this.insideButton = required("[data-inside]");
-      this.stepperRoot = required("[data-stepper]");
-      this.qtyNode = required("[data-qty]");
-      this.stack = required("[data-stack]");
-      this.previewLabel = required("[data-preview-label]");
+      this.actionBar = required("[data-actionbar]");
       this.formula = required("[data-formula]");
       this.totalNode = required("[data-total]");
       this.orderButton = required("[data-order]");
@@ -152,6 +137,12 @@
       if (heading !== "Una peče kod kuće.") {
         throw new Error("[assertInitial] Heading is not Una's line: " + heading);
       }
+      if (this.doc.querySelector("[data-search]")) {
+        throw new Error("[assertInitial] Search should be gone.");
+      }
+      if (!this.actionBar.hidden) {
+        throw new Error("[assertInitial] Order bar is visible before anything is in the cart.");
+      }
       const picks = Array.from(this.frames.querySelectorAll("[data-pick]"));
       const pictured = this.catalog.products.filter((product) => product.pictured);
       if (picks.length !== 3 || pictured.length !== 3) {
@@ -175,36 +166,24 @@
     }
 
     bind() {
-      this.searchInput.addEventListener("input", () => this.onSearchInput());
-      this.searchLabel.addEventListener("keydown", (event) => this.onSearchKey(event));
       this.orderButton.addEventListener("click", () => this.onOrderClick());
       this.form.addEventListener("submit", (event) => this.onSubmit(event));
-      this.clearButton.addEventListener("click", () => {
-        this.clearQuery();
-        this.render();
-      });
-      this.insideButton.addEventListener("click", () => {
-        const product = this.selectedProduct();
-        const lines = Array.isArray(product.inside) ? product.inside : [];
-        if (!lines.length) {
-          throw new Error("[bind] Inside list opened for " + product.id);
-        }
-        this.popover.open(this.insideButton, product.name, lines);
-      });
       this.frames.querySelectorAll("[data-pick]").forEach((frame) => {
         const button = S.Dom.required(frame, "button");
         button.addEventListener("click", () => this.onFrame(frame.getAttribute("data-pick")));
       });
       this.nameInput.addEventListener("input", () => this.clearField(this.nameInput, this.errorName));
       this.phoneInput.addEventListener("input", () => this.clearField(this.phoneInput, this.errorPhone));
-      this.doc.addEventListener("pointerdown", (event) => this.onPointerDown(event));
+      this.doc.addEventListener("pointerdown", (event) => {
+        if (this.popover.isOpen() && !this.popover.contains(event.target)) {
+          this.popover.close();
+        }
+      });
       this.doc.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") {
           return;
         }
         this.popover.close();
-        this.suggest.hidden = true;
-        this.searchInput.setAttribute("aria-expanded", "false");
         if (this.sheet.isOpen()) {
           this.sheet.close();
         }
@@ -217,77 +196,46 @@
 
     onFrame(id) {
       this.catalog.product(id);
-      this.selectedId = id;
-      this.clearQuery();
-      this.render();
       const row = this.menu.querySelector('[data-id="' + id + '"]');
       if (!row) {
         throw new Error("[onFrame] Menu row missing for " + id);
       }
+      this.frames.querySelectorAll(".frame").forEach((node) => {
+        node.classList.toggle("is-on", node.getAttribute("data-pick") === id);
+      });
       row.scrollIntoView({ block: "center", behavior: S.Dom.reducedMotion() ? "auto" : "smooth" });
       log("onFrame", id);
     }
 
-    onRow(id) {
-      this.selectedId = id;
-      this.paintProduct(this.catalog.product(id));
-      const frame = this.frameFor(id);
-      if (frame) {
-        frame.scrollIntoView({ inline: "center", block: "nearest", behavior: S.Dom.reducedMotion() ? "auto" : "smooth" });
-      }
-      log("onRow", id);
-    }
-
-    onSearchInput() {
-      this.query = this.searchInput.value;
-      this.suggestIndex = -1;
-      this.render();
-      this.paintSuggest();
-    }
-
-    onSearchKey(event) {
-      const items = Array.from(this.suggest.querySelectorAll("button"));
-      if (event.key === "ArrowDown" && items.length) {
-        event.preventDefault();
-        this.suggestIndex = (this.suggestIndex + 1) % items.length;
-        items[this.suggestIndex].focus();
+    addToCart(id) {
+      const product = this.catalog.product(id);
+      const next = (this.cart[id] || 0) + 1;
+      if (next > 12) {
+        this.toast.show("Za više od 12 komada pozovi Unu.");
         return;
       }
-      if (event.key === "ArrowUp" && items.length) {
-        event.preventDefault();
-        this.suggestIndex = (this.suggestIndex - 1 + items.length) % items.length;
-        items[this.suggestIndex].focus();
-        return;
-      }
-      if (event.key === "Enter" && event.target === this.searchInput && this.suggestIndex >= 0 && items[this.suggestIndex]) {
-        event.preventDefault();
-        items[this.suggestIndex].click();
-      }
+      this.cart[id] = next;
+      this.paintCart();
+      log("addToCart", product.id + " " + next);
     }
 
-    onSuggest(product) {
-      this.selectedId = product.id;
-      this.clearQuery();
-      this.render();
-      const row = this.menu.querySelector('[data-id="' + product.id + '"]');
-      if (!row) {
-        throw new Error("[onSuggest] Menu row missing for " + product.id);
+    takeFromCart(id) {
+      if (!this.cart[id]) {
+        throw new Error("[takeFromCart] " + id + " is not in the cart.");
       }
-      row.scrollIntoView({ block: "center", behavior: S.Dom.reducedMotion() ? "auto" : "smooth" });
-      log("onSuggest", product.id);
-    }
-
-    onQty(event) {
-      if (event.blocked) {
-        this.toast.show(event.delta > 0 ? "Za više od 12 komada pozovi Unu." : "Najmanje je jedna.");
-        return;
+      this.cart[id] -= 1;
+      if (this.cart[id] === 0) {
+        delete this.cart[id];
       }
-      this.qty = event.value;
-      this.paintProduct(this.selectedProduct());
+      this.paintCart();
+      log("takeFromCart", id + " " + (this.cart[id] || 0));
     }
 
     onOrderClick() {
-      this.selectedProduct();
+      const items = this.cartItems();
+      if (!items.length) {
+        throw new Error("[onOrderClick] Cart is empty.");
+      }
       if (this.sheet.isOpen()) {
         throw new Error("[onOrderClick] Sheet is already open.");
       }
@@ -297,7 +245,9 @@
       this.orderButton.classList.add("is-anticipate");
       window.setTimeout(() => {
         this.orderButton.classList.remove("is-anticipate");
-        this.selectedProduct();
+        if (!this.cartItems().length) {
+          throw new Error("[onOrderClick] Cart was emptied before the sheet opened.");
+        }
         this.sheet.open(this.orderButton);
         this.nameInput.focus();
       }, S.Dom.reducedMotion() ? 0 : 160);
@@ -324,8 +274,7 @@
         return;
       }
       const message = this.orderMessage.build({
-        product: this.selectedProduct(),
-        qty: this.qty,
+        items: this.cartItems(),
         name: name,
         phone: phone,
         note: note
@@ -345,16 +294,6 @@
       this.ring.hide();
       this.restoreSendLabel();
       this.toast.show("Slanje je prekinuto.");
-    }
-
-    onPointerDown(event) {
-      if (!this.searchLabel.contains(event.target)) {
-        this.suggest.hidden = true;
-        this.searchInput.setAttribute("aria-expanded", "false");
-      }
-      if (this.popover.isOpen() && !this.popover.contains(event.target) && event.target !== this.insideButton) {
-        this.popover.close();
-      }
     }
 
     playSend(url) {
@@ -402,74 +341,29 @@
     }
 
     restoreSendLabel() {
-      const product = this.selectedProduct();
-      this.sendLabel.textContent = "Pošalji · " + this.money.format(product.price * this.qty);
+      const items = this.cartItems();
+      const total = items.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+      this.sendLabel.textContent = "Pošalji · " + this.money.format(total);
     }
 
-    currentList() {
-      const query = this.query.trim();
-      if (!query) {
-        return this.catalog.products.slice();
-      }
-      return this.search.matches(query);
-    }
-
-    render() {
-      const list = this.currentList();
-      if (!list.length) {
-        this.signature = "";
-        this.paintMiss();
-        log("render", "miss");
-        return;
-      }
-      const signature = list.map((product) => product.id).join("|");
-      this.miss.hidden = true;
-      this.detail.hidden = false;
-      this.orderButton.disabled = false;
-      this.orderButton.textContent = "Naruči";
-      if (signature !== this.signature) {
-        this.signature = signature;
-        this.paintMenu(list);
-      }
-      if (!list.some((product) => product.id === this.selectedId)) {
-        this.selectedId = list[0].id;
-      }
-      this.paintProduct(this.catalog.product(this.selectedId));
-      log("render", this.selectedId);
-    }
-
-    paintMiss() {
-      this.menu.replaceChildren();
-      this.miss.hidden = false;
-      this.detail.hidden = true;
-      this.formula.textContent = "Nema odabira";
-      this.sheetFormula.textContent = "Nema odabira";
-      this.sheetLine.textContent = "";
-      this.previewLabel.textContent = "";
-      this.setTotals(0);
-      this.orderButton.disabled = true;
-      this.orderButton.textContent = "Odaberi s liste";
-      this.stack.replaceChildren();
-      this.stack.hidden = true;
-      this.sheetStack.replaceChildren();
-      this.sheetStack.hidden = true;
+    cartItems() {
+      return this.catalog.products
+        .filter((product) => this.cart[product.id] > 0)
+        .map((product) => ({ product: product, qty: this.cart[product.id] }));
     }
 
     paintMenu(list) {
       this.menu.replaceChildren();
       list.forEach((product) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "row";
-        button.dataset.id = product.id;
-        button.setAttribute("aria-pressed", "false");
+        const row = document.createElement("div");
+        row.className = "row";
+        row.dataset.id = product.id;
         if (product.image) {
-          button.classList.add("has-photo");
-          button.append(this.rowMark(product));
+          row.classList.add("has-photo");
+          row.append(this.rowMark(product));
         }
-        button.append(this.rowCopy(product), this.rowEnd(product));
-        button.addEventListener("click", () => this.onRow(product.id));
-        this.menu.append(button);
+        row.append(this.rowCopy(product), this.rowEnd(product));
+        this.menu.append(row);
       });
       log("paintMenu", String(list.length));
     }
@@ -498,6 +392,16 @@
       line.className = "row-line";
       line.textContent = product.line;
       copy.append(name, line);
+      if (Array.isArray(product.inside) && product.inside.length) {
+        const inside = document.createElement("button");
+        inside.type = "button";
+        inside.className = "btn-quiet row-inside";
+        inside.textContent = "Šta je unutra";
+        inside.addEventListener("click", () => {
+          this.popover.open(inside, product.name, product.inside);
+        });
+        copy.append(inside);
+      }
       return copy;
     }
 
@@ -514,105 +418,94 @@
         badge.textContent = product.badge;
         end.append(badge);
       }
+      const minus = document.createElement("button");
+      minus.type = "button";
+      minus.className = "cart-minus";
+      minus.dataset.minus = product.id;
+      minus.hidden = true;
+      minus.textContent = "Manje";
+      minus.addEventListener("click", () => this.takeFromCart(product.id));
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "cart-btn";
+      add.dataset.add = product.id;
+      add.setAttribute("aria-pressed", "false");
+      const mark = document.createElement("span");
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = CART_MARK;
+      const count = document.createElement("span");
+      count.className = "cart-count";
+      count.dataset.count = product.id;
+      count.hidden = true;
+      add.append(mark, count);
+      add.addEventListener("click", () => this.addToCart(product.id));
+      end.append(minus, add);
       return end;
     }
 
-    paintProduct(product) {
+    paintCart() {
+      const items = this.cartItems();
       this.menu.querySelectorAll(".row").forEach((row) => {
-        row.setAttribute("aria-pressed", row.dataset.id === product.id ? "true" : "false");
+        const id = row.dataset.id;
+        const qty = this.cart[id] || 0;
+        const add = S.Dom.required(row, "[data-add]");
+        const minus = S.Dom.required(row, "[data-minus]");
+        const count = S.Dom.required(row, "[data-count]");
+        const product = this.catalog.product(id);
+        add.setAttribute("aria-pressed", qty > 0 ? "true" : "false");
+        add.setAttribute("aria-label", qty > 0
+          ? product.name + " je u košarici, " + qty + ". Dodaj još."
+          : "Dodaj " + product.name + " u košaricu");
+        minus.hidden = qty === 0;
+        minus.setAttribute("aria-label", "Skini " + product.name);
+        count.hidden = qty === 0;
+        count.textContent = qty > 0 ? String(qty) : "";
+        row.classList.toggle("is-in", qty > 0);
       });
-      this.productSummary.textContent = product.summary;
-      const lines = Array.isArray(product.inside) ? product.inside : [];
-      this.insideButton.hidden = lines.length === 0;
-      const agreed = product.category === "torte" || product.category === "kolaci";
-      this.noteInput.placeholder = agreed ? "Ukus, veličina, koji dan" : "Npr. preuzimanje u subotu";
-      const total = product.price * this.qty;
-      const formula = this.money.format(product.price) + " × " + this.qty;
-      this.formula.textContent = formula;
-      this.sheetFormula.textContent = formula;
-      this.sheetLine.textContent = product.name + " × " + this.qty;
-      this.previewLabel.textContent = this.qty + " × " + product.name;
-      this.sendLabel.textContent = "Pošalji · " + this.money.format(total);
+      this.sheetStack.hidden = true;
+      this.sheetStack.replaceChildren();
+      if (!items.length) {
+        this.actionBar.hidden = true;
+        this.doc.documentElement.classList.remove("has-cart");
+        this.formula.textContent = "";
+        this.sheetFormula.textContent = "";
+        this.sheetLine.textContent = "";
+        this.sendLabel.textContent = "Pošalji Unu";
+        this.setTotals(0);
+        log("paintCart", "empty");
+        return;
+      }
+      const total = items.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+      const summary = items.map((item) => item.product.name + " × " + item.qty).join("\n");
+      this.actionBar.hidden = false;
+      this.doc.documentElement.classList.add("has-cart");
+      this.formula.textContent = items.length === 1
+        ? items[0].product.name + " × " + items[0].qty
+        : this.pieceWord(items.length);
+      this.sheetFormula.textContent = this.money.format(total);
+      this.sheetLine.textContent = summary;
+      this.noteInput.placeholder = items.some((item) => item.product.category === "torte" || item.product.category === "kolaci")
+        ? "Ukus, veličina, koji dan"
+        : "Npr. preuzimanje u subotu";
+      this.restoreSendLabel();
       this.setTotals(total);
-      this.paintStack(this.stack, product, this.qty);
-      this.paintStack(this.sheetStack, product, this.qty);
-      const frame = this.frameFor(product.id);
-      this.frames.querySelectorAll(".frame").forEach((node) => {
-        node.classList.toggle("is-on", node === frame);
-      });
+      log("paintCart", total + " KM");
     }
 
-    paintStack(stack, product, qty) {
-      stack.replaceChildren();
-      if (!product.image) {
-        stack.hidden = true;
-        return;
+    pieceWord(count) {
+      if (count === 1) {
+        return "1 stavka";
       }
-      stack.hidden = false;
-      const layers = Math.min(qty, 4);
-      for (let depth = layers - 1; depth >= 0; depth -= 1) {
-        const img = document.createElement("img");
-        img.src = product.image;
-        img.alt = "";
-        img.style.setProperty("--i", String(depth));
-        stack.append(img);
+      if (count >= 2 && count <= 4) {
+        return count + " stavke";
       }
-    }
-
-    paintSuggest() {
-      const query = this.query.trim();
-      this.suggest.replaceChildren();
-      if (!query) {
-        this.suggest.hidden = true;
-        this.searchInput.setAttribute("aria-expanded", "false");
-        return;
-      }
-      const hits = this.search.matches(query).slice(0, 4);
-      if (!hits.length) {
-        this.suggest.hidden = true;
-        this.searchInput.setAttribute("aria-expanded", "false");
-        return;
-      }
-      hits.forEach((product) => {
-        const item = document.createElement("li");
-        item.setAttribute("role", "presentation");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.setAttribute("role", "option");
-        if (product.image) {
-          const img = document.createElement("img");
-          img.src = product.image;
-          img.alt = "";
-          button.append(img);
-        }
-        const name = document.createElement("span");
-        name.textContent = product.name;
-        const price = document.createElement("span");
-        price.textContent = this.money.format(product.price);
-        button.append(name, price);
-        button.addEventListener("click", () => this.onSuggest(product));
-        item.append(button);
-        this.suggest.append(item);
-      });
-      this.suggest.hidden = false;
-      this.searchInput.setAttribute("aria-expanded", "true");
-    }
-
-    frameFor(id) {
-      return this.frames.querySelector('[data-pick="' + id + '"]');
-    }
-
-    selectedProduct() {
-      if (!this.selectedId) {
-        throw new Error("[selectedProduct] Nothing is selected.");
-      }
-      return this.catalog.product(this.selectedId);
+      return count + " stavki";
     }
 
     setTotals(amount) {
       const changed = this.total.set(amount);
       this.sheetTotal.set(amount);
-      if (changed) {
+      if (changed && amount > 0) {
         this.bump(this.totalNode.parentElement);
       }
     }
@@ -642,15 +535,6 @@
       error.textContent = "";
       input.removeAttribute("aria-invalid");
       input.classList.remove("is-invalid");
-    }
-
-    clearQuery() {
-      this.query = "";
-      this.searchInput.value = "";
-      this.suggest.hidden = true;
-      this.suggest.replaceChildren();
-      this.searchInput.setAttribute("aria-expanded", "false");
-      this.suggestIndex = -1;
     }
   }
 

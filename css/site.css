@@ -33,7 +33,7 @@ body {
   background:
     radial-gradient(1100px 640px at -8% -12%, #f6e4e2 0%, rgba(246, 228, 226, 0) 55%),
     var(--paper);
-  padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  padding-bottom: 32px;
 }
 
 img {
@@ -110,17 +110,13 @@ p {
 }
 
 .top-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "brand fab"
-    "search search";
-  gap: 10px;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .brand {
-  grid-area: brand;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -775,8 +771,6 @@ footer a {
 }
 
 .fab {
-  grid-area: fab;
-  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -867,6 +861,7 @@ html.is-locked .fab {
 .sheet-line {
   margin-top: 10px;
   font-weight: 600;
+  white-space: pre-line;
 }
 
 .sheet .total-num {
@@ -1040,13 +1035,11 @@ html.is-locked .fab {
   to { background-position: -100% 0; }
 }
 
-@media (min-width: 800px) {
-  .top-inner {
-    grid-template-columns: auto minmax(240px, 520px) auto;
-    grid-template-areas: "brand search fab";
-    justify-content: space-between;
-  }
+html.has-cart body {
+  padding-bottom: calc(150px + env(safe-area-inset-bottom));
+}
 
+@media (min-width: 800px) {
   .detail,
   .story-grid {
     grid-template-columns: 1.15fr 0.85fr;
@@ -1245,14 +1238,64 @@ html.is-locked .fab {
 }
 
 .row-end {
-  display: grid;
-  justify-items: end;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .row-price {
   font-weight: 600;
   white-space: nowrap;
+}
+
+.row.is-in {
+  background: var(--white);
+  box-shadow: 10px 16px 28px rgba(48, 24, 20, 0.1);
+}
+
+.row-inside {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 12px;
+  font-size: 0.92rem;
+}
+
+.cart-btn,
+.cart-minus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.cart-btn {
+  min-width: 44px;
+  padding: 0 10px;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.cart-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+
+.cart-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cart-minus {
+  padding: 0 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .flag-row {
